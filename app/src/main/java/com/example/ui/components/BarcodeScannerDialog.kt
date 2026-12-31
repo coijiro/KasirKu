@@ -31,7 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,9 +71,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 fun BarcodeScannerDialog(
     title: String,
     hint: String,
-    manualLabel: String,
     grantPermLabel: String,
-    submitLabel: String,
     onResult: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -87,7 +84,6 @@ fun BarcodeScannerDialog(
                 PackageManager.PERMISSION_GRANTED
         )
     }
-    var manualCode by remember { mutableStateOf("") }
 
     val permLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -187,31 +183,6 @@ fun BarcodeScannerDialog(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = manualCode,
-                        onValueChange = { manualCode = it },
-                        placeholder = { Text(manualLabel, fontSize = 12.sp) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Button(
-                        onClick = {
-                            if (manualCode.isNotBlank()) onResult(manualCode)
-                        },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
-                        modifier = Modifier.height(52.dp)
-                    ) {
-                        Text(submitLabel, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    }
-                }
             }
         }
     }

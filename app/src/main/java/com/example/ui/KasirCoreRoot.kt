@@ -250,9 +250,7 @@ fun KasirCoreRoot(vm: KasirViewModel) {
         BarcodeScannerDialog(
             title = state.t("scanTitle"),
             hint = state.t("scanHint"),
-            manualLabel = state.t("manualCodeLabel"),
             grantPermLabel = state.t("grantCameraPerm"),
-            submitLabel = state.t("btnSave"),
             onResult = vm::onBarcodeScanned,
             onDismiss = vm::closeScanner
         )
