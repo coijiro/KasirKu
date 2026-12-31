@@ -54,10 +54,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
@@ -1160,7 +1163,18 @@ fun ProfileScreen(
 
         // Footer
         Text(
-            text = "11 Des 2026 • Co-LAB • 30 Des 2026",
+            text = buildAnnotatedString {
+                append("11 Des 2026 • ")
+                withStyle(
+                    SpanStyle(
+                        color = Indigo600,
+                        fontWeight = FontWeight.Bold
+                    )
+                ) {
+                    append("Co-LAB")
+                }
+                append(" • 30 Des 2026")
+            },
             fontSize = 11.5.sp,
             fontWeight = FontWeight.Medium,
             color = Slate500,
