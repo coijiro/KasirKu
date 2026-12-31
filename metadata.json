@@ -1,0 +1,8 @@
+{
+  "name": "KasirCore",
+  "description": "Simple, fast, and reliable point-of-sale (POS) app for managing daily sales, transactions, and receipts. | Aplikasi kasir (POS) yang simpel, cepat, dan andal untuk mencatat penjualan harian, transaksi, dan struk.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
