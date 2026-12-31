@@ -151,7 +151,7 @@ class KasirViewModel(application: Application) : AndroidViewModel(application) {
     fun submitPosBarcodeEnter() {
         val q = uiState.value.posSearch.trim()
         if (q.isEmpty()) return
-        val match = uiState.value.products.firstOrNull { it.sku.equals(q, ignoreCase = true) }
+        val match = findProductByBarcode(uiState.value.products, q)
         if (match != null) {
             addToCart(match.id)
             _local.update { it.copy(posSearch = "") }
@@ -372,10 +372,16 @@ class KasirViewModel(application: Application) : AndroidViewModel(application) {
         _local.update { it.copy(showProductModal = false) }
     }
 
-    fun setPendingProductPhotoFromUri(uri: Uri) {
+    fun setPendingProductPhotoFromUri(uri: Uri, extraRotationDegrees: Int = 0) {
         viewModelScope.launch {
             val fileName = "prod_${System.currentTimeMillis()}.png"
-            val path = ImageUtils.saveCompressedImageFromUri(getApplication(), uri, fileName, maxSide = 360)
+            val path = ImageUtils.saveCompressedImageFromUri(
+                getApplication(),
+                uri,
+                fileName,
+                maxSide = 360,
+                extraRotationDegrees = extraRotationDegrees
+            )
             if (path != null) {
                 _local.update { it.copy(pendingProductPhotoPath = path) }
             } else {
@@ -483,13 +489,29 @@ class KasirViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeScanner() = _local.update { it.copy(showScannerModal = false) }
 
+    private fun findProductByBarcode(products: List<Product>, rawCode: String): Product? {
+        val code = rawCode.trim().uppercase()
+        if (code.isEmpty()) return null
+        products.firstOrNull { it.sku.trim().uppercase() == code }?.let { return it }
+        if (code.all { it.isDigit() } && code.length in 12..13) {
+            val normalizedCode = code.trimStart('0')
+            if (normalizedCode.isNotEmpty()) {
+                return products.firstOrNull { prod ->
+                    val sku = prod.sku.trim()
+                    sku.all { it.isDigit() } && sku.length in 12..13 && sku.trimStart('0') == normalizedCode
+                }
+            }
+        }
+        return null
+    }
+
     fun onBarcodeScanned(rawCode: String) {
         val code = rawCode.trim().uppercase()
         val target = _local.value.scannerTarget
         closeScanner()
         if (code.isEmpty()) return
         if (target == ScannerTarget.POS) {
-            val match = uiState.value.products.firstOrNull { it.sku.trim().uppercase() == code }
+            val match = findProductByBarcode(uiState.value.products, code)
             if (match != null) {
                 if (!match.unlimited && match.stock <= 0) {
                     showToast(ToastKind.WARNING, "${t("toastScanOutOfStock")}: ${match.name}")
@@ -543,10 +565,9 @@ class KasirViewModel(application: Application) : AndroidViewModel(application) {
         val nextPm = when (key) {
             "Cash" -> pm.copy(cash = checked)
             "Transfer" -> pm.copy(transfer = checked)
-            "Debit" -> pm.copy(debit = checked)
             else -> pm
         }
-        val activeCount = listOf(nextPm.cash, nextPm.qris && cur.hasQris, nextPm.transfer, nextPm.debit).count { it }
+        val activeCount = listOf(nextPm.cash, nextPm.qris && cur.hasQris, nextPm.transfer).count { it }
         if (!checked && activeCount == 0) {
             showToast(ToastKind.WARNING, t("pmMinOne"))
             return
@@ -594,7 +615,7 @@ class KasirViewModel(application: Application) : AndroidViewModel(application) {
 
     fun removeQris() {
         updateProfile(toastMsg = t("pmQrisRemoved")) { cur ->
-            val otherActive = cur.paymentMethods.cash || cur.paymentMethods.transfer || cur.paymentMethods.debit
+            val otherActive = cur.paymentMethods.cash || cur.paymentMethods.transfer
             cur.copy(
                 qrisPayload = "",
                 qrisMerchantName = "",

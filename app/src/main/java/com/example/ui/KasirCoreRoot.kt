@@ -227,9 +227,9 @@ fun KasirCoreRoot(vm: KasirViewModel) {
             grantPermLabel = state.t("grantCameraPerm"),
             galleryLabel = state.t("photoGallery"),
             captureLabel = state.t("photoCamera"),
-            onPhotoSelected = { uri ->
+            onPhotoSelected = { uri, rotationDegrees ->
                 showProductCamera = false
-                vm.setPendingProductPhotoFromUri(uri)
+                vm.setPendingProductPhotoFromUri(uri, rotationDegrees)
             },
             onError = {
                 vm.showToast(ToastKind.ERROR, state.t("toastLogoError"))

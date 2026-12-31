@@ -647,20 +647,6 @@ fun ProfileScreen(
                     }
                 }
 
-                // Debit / Card
-                PaymentMethodRow(
-                    icon = PhosphorPack.Duotone.CreditCard,
-                    iconBg = Violet50,
-                    iconTint = Violet600,
-                    title = "Debit / Kartu",
-                    desc = state.t("pmDebitDesc"),
-                    trailing = {
-                        IndigoSwitch(
-                            checked = profile.paymentMethods.debit,
-                            onCheckedChange = { vm.togglePaymentMethod("Debit", it) }
-                        )
-                    }
-                )
             }
         }
 

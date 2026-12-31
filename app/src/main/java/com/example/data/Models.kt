@@ -123,15 +123,13 @@ data class TransactionRecord(
 data class PaymentMethodsConfig(
     val cash: Boolean = true,
     val qris: Boolean = false,
-    val transfer: Boolean = false,
-    val debit: Boolean = false
+    val transfer: Boolean = false
 ) {
     fun enabledKeys(hasQrisPayload: Boolean): List<String> {
         val list = mutableListOf<String>()
         if (cash) list.add("Cash")
         if (qris && hasQrisPayload) list.add("QRIS")
         if (transfer) list.add("Transfer")
-        if (debit) list.add("Debit")
         if (list.isEmpty()) list.add("Cash")
         return list
     }
@@ -199,13 +197,11 @@ object PaymentMethodLabels {
     const val CASH = "Cash"
     const val QRIS = "QRIS"
     const val TRANSFER = "Transfer"
-    const val DEBIT = "Debit"
 
     fun display(method: String): String = when (method) {
         CASH -> "Cash / Tunai"
         QRIS -> "QRIS"
         TRANSFER -> "Transfer"
-        DEBIT -> "Debit / Kartu"
         else -> method
     }
 }

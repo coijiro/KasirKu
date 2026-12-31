@@ -74,7 +74,7 @@ class KasirRepository(
     fun normalizeProfile(raw: StoreProfile): StoreProfile {
         val hasQris = raw.qrisPayload.isNotBlank()
         var pm = raw.paymentMethods.copy(qris = hasQris)
-        if (!pm.cash && !pm.qris && !pm.transfer && !pm.debit) {
+        if (!pm.cash && !pm.qris && !pm.transfer) {
             pm = pm.copy(cash = true)
         }
         return raw.copy(
@@ -213,8 +213,7 @@ class KasirRepository(
                         paymentMethods = PaymentMethodsConfig(
                             cash = pmObj?.optBoolean("Cash", true) ?: true,
                             qris = qrisPayload.isNotBlank(),
-                            transfer = pmObj?.optBoolean("Transfer", false) ?: false,
-                            debit = pmObj?.optBoolean("Debit", false) ?: false
+                            transfer = pmObj?.optBoolean("Transfer", false) ?: false
                         ),
                         qrisPayload = qrisPayload,
                         qrisMerchantName = obj.optString("qrisMerchantName", ""),
@@ -327,7 +326,6 @@ class KasirRepository(
             put("Cash", p.paymentMethods.cash)
             put("QRIS", p.hasQris)
             put("Transfer", p.paymentMethods.transfer)
-            put("Debit", p.paymentMethods.debit)
         })
         put("qrisPayload", p.qrisPayload)
         put("qrisMerchantName", p.qrisMerchantName)
@@ -452,7 +450,7 @@ private fun StoreProfileEntity.toDomain() = StoreProfile(
     autoCut = autoCut,
     paymentMethods = PaymentMethodsConfig(
         cash = pmCash, qris = pmQris && qrisPayload.isNotBlank(),
-        transfer = pmTransfer, debit = pmDebit
+        transfer = pmTransfer
     ),
     qrisPayload = qrisPayload,
     qrisMerchantName = qrisMerchantName,
@@ -472,7 +470,7 @@ private fun StoreProfile.toEntity() = StoreProfileEntity(
     headerNote = headerNote, showFooterNote = showFooterNote,
     footerNote = footerNote, autoCut = autoCut,
     pmCash = paymentMethods.cash, pmQris = paymentMethods.qris && qrisPayload.isNotBlank(),
-    pmTransfer = paymentMethods.transfer, pmDebit = paymentMethods.debit,
+    pmTransfer = paymentMethods.transfer, pmDebit = false,
     qrisPayload = qrisPayload, qrisMerchantName = qrisMerchantName,
     qrisMerchantCity = qrisMerchantCity, qrisNmid = qrisNmid,
     qrisDynamicEnabled = qrisDynamicEnabled,
