@@ -1042,25 +1042,7 @@ fun ProfileScreen(
             }
 
             Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(state.t("profCurrencyLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                Box(
-                    modifier = Modifier
-                        .background(Indigo50, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 3.dp)
-                ) {
-                    Text(
-                        text = Formatters.formatMoney(Formatters.currencyMeta(profile.currency).sampleIdr, profile.currency),
-                        color = Indigo700,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
-                    )
-                }
-            }
+            Text(state.t("profCurrencyLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
             Spacer(Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Formatters.CURRENCIES.values.forEach { meta ->
