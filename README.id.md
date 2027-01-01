@@ -1,8 +1,6 @@
-&lt;div align=&quot;center&quot;&gt;
-
-&lt;img src=&quot;assets/kasircore-icon.png&quot; width=&quot;120&quot; height=&quot;120&quot; alt=&quot;Logo KasirCore&quot; /&gt;
-
-&lt;h1&gt;&lt;strong&gt;KasirCore&lt;/strong&gt;&lt;/h1&gt;
+<div align="center">
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="120" height="120" alt="KasirCore logo" />
+<h1><strong>KasirCore</strong></h1>
 
 [English](README.md) · **Bahasa Indonesia**
 
@@ -19,7 +17,7 @@ Input penjualan, scan barcode, buat QRIS dinamis, dan cetak struk langsung dari 
 
 [Deskripsi](#deskripsi) · [Fitur](#fitur)
 
-&lt;/div&gt;
+</div>
 
 ---
 
