@@ -1,4 +1,4 @@
-div align="center">
+<div align="center">
 ​<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="120" height="120" alt="KasirCore logo" />
 ​<h1><strong>KasirCore</strong></h1>
 
