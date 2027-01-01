@@ -53,7 +53,6 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -151,15 +150,14 @@ import com.example.ui.theme.Win11TitleBarBg
 import com.example.ui.theme.Win11TitleBarEnd
 import com.example.ui.theme.Win11TitleBarMid
 import com.microsoft.fluentui.theme.token.controlTokens.CardType
+import com.microsoft.fluentui.theme.token.controlTokens.TabBarInfo
+import com.microsoft.fluentui.theme.token.controlTokens.TabBarTokens
 import com.microsoft.fluentui.theme.token.controlTokens.TabTextAlignment
 import com.microsoft.fluentui.tokenized.controls.BasicCard
 import com.microsoft.fluentui.tokenized.controls.BasicChip
 import com.microsoft.fluentui.tokenized.controls.ToggleSwitch
-import com.microsoft.fluentui.tokenized.divider.Divider as FluentDivider
 import com.microsoft.fluentui.tokenized.navigation.TabBar as FluentTabBar
 import com.microsoft.fluentui.tokenized.navigation.TabData
-import java.util.Calendar
-import kotlinx.coroutines.delay
 
 /**
  * Authentic Windows 11 (WinUI 3) control radius for TextBox, Buttons, and Chips.
@@ -340,20 +338,6 @@ fun KasirCoreBackground(
 
 @Composable
 fun KasirCoreAnimatedLogo(modifier: Modifier = Modifier.size(40.dp)) {
-    var hh by remember { mutableStateOf("12") }
-    var mm by remember { mutableStateOf("00") }
-    var colonOn by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            val cal = Calendar.getInstance()
-            hh = cal.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
-            mm = cal.get(Calendar.MINUTE).toString().padStart(2, '0')
-            colonOn = !colonOn
-            delay(500L)
-        }
-    }
-
     val infiniteTransition = rememberInfiniteTransition(label = "paperPrint")
     val paperOffset by infiniteTransition.animateFloat(
         initialValue = 3f,
@@ -438,6 +422,28 @@ fun KasirCoreAnimatedLogo(modifier: Modifier = Modifier.size(40.dp)) {
                 cornerRadius = CornerRadius(2.5f * s, 2.5f * s),
                 style = Stroke(width = 0.8f * s)
             )
+            // Display screen text-like lines
+            drawLine(
+                color = Emerald400,
+                start = Offset(17.0f * s, 21.3f * s),
+                end = Offset(30.6f * s, 21.3f * s),
+                strokeWidth = 1.55f * s,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = Emerald400.copy(alpha = 0.72f),
+                start = Offset(17.0f * s, 24.3f * s),
+                end = Offset(26.6f * s, 24.3f * s),
+                strokeWidth = 1.45f * s,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = Emerald400.copy(alpha = 0.88f),
+                start = Offset(17.0f * s, 27.3f * s),
+                end = Offset(28.8f * s, 27.3f * s),
+                strokeWidth = 1.55f * s,
+                cap = StrokeCap.Round
+            )
             val keyColor1 = Indigo200.copy(alpha = 0.92f)
             val keyColor2 = Indigo200.copy(alpha = 0.82f)
             listOf(14.5f, 21.75f, 29f).forEach { kx ->
@@ -461,35 +467,6 @@ fun KasirCoreAnimatedLogo(modifier: Modifier = Modifier.size(40.dp)) {
                 topLeft = Offset(29f * s, 37.6f * s),
                 size = Size(4.5f * s, 2.8f * s),
                 cornerRadius = CornerRadius(1f * s, 1f * s)
-            )
-        }
-        Row(
-            modifier = Modifier.padding(top = 0.5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = hh,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 4.9.sp,
-                color = Emerald400,
-                lineHeight = 5.sp
-            )
-            Text(
-                text = ":",
-                fontFamily = JetBrainsMonoFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 4.9.sp,
-                color = Emerald400.copy(alpha = if (colonOn) 1f else 0.25f),
-                lineHeight = 5.sp
-            )
-            Text(
-                text = mm,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 4.9.sp,
-                color = Emerald400,
-                lineHeight = 5.sp
             )
         }
     }
@@ -561,7 +538,6 @@ fun KasirTopNavbar(tagline: String) {
                 )
             }
         }
-        FluentDivider()
     }
 }
 
@@ -614,12 +590,21 @@ fun FloatingGlassDock(
         )
     }
 
+    val borderlessTabBarTokens = remember {
+        object : TabBarTokens() {
+            @Composable
+            override fun topBorderColor(tabBarInfo: TabBarInfo): Color = Color.Transparent
+
+            @Composable
+            override fun topBorderWidth(tabBarInfo: TabBarInfo): Dp = 0.dp
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .background(Win11TaskbarBg.copy(alpha = 0.96f))
     ) {
-        FluentDivider()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -629,7 +614,8 @@ fun FloatingGlassDock(
                 tabDataList = tabDataList,
                 modifier = Modifier.fillMaxWidth(),
                 selectedIndex = selectedIndex,
-                tabTextAlignment = TabTextAlignment.VERTICAL
+                tabTextAlignment = TabTextAlignment.VERTICAL,
+                tabBarTokens = borderlessTabBarTokens
             )
         }
     }
