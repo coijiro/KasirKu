@@ -149,9 +149,12 @@ import com.example.ui.theme.Win11TextBoxBottom
 import com.example.ui.theme.Win11TitleBarBg
 import com.example.ui.theme.Win11TitleBarEnd
 import com.example.ui.theme.Win11TitleBarMid
+import com.microsoft.fluentui.theme.token.StateBrush
 import com.microsoft.fluentui.theme.token.controlTokens.CardType
 import com.microsoft.fluentui.theme.token.controlTokens.TabBarInfo
 import com.microsoft.fluentui.theme.token.controlTokens.TabBarTokens
+import com.microsoft.fluentui.theme.token.controlTokens.TabItemInfo
+import com.microsoft.fluentui.theme.token.controlTokens.TabItemTokens
 import com.microsoft.fluentui.theme.token.controlTokens.TabTextAlignment
 import com.microsoft.fluentui.tokenized.controls.BasicCard
 import com.microsoft.fluentui.tokenized.controls.BasicChip
@@ -472,23 +475,23 @@ fun KasirCoreAnimatedLogo(modifier: Modifier = Modifier.size(40.dp)) {
     }
 }
 
+private fun win11ChromeBrush(): Brush = Brush.horizontalGradient(
+    colors = listOf(
+        Win11TitleBarBg.copy(alpha = 0.94f),
+        Win11TitleBarMid.copy(alpha = 0.92f),
+        Win11TitleBarEnd.copy(alpha = 0.92f)
+    )
+)
+
 /**
- * Authentic Windows 11 Acrylic Title Bar with translucent Mica blue wash and subtle bottom rule.
+ * Authentic Windows 11 Acrylic Title Bar with translucent Mica blue wash.
  */
 @Composable
 fun KasirTopNavbar(tagline: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.horizontalGradient(
-                    colors = listOf(
-                        Win11TitleBarBg.copy(alpha = 0.94f),
-                        Win11TitleBarMid.copy(alpha = 0.92f),
-                        Win11TitleBarEnd.copy(alpha = 0.92f)
-                    )
-                )
-            )
+            .background(win11ChromeBrush())
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         Row(
@@ -600,10 +603,28 @@ fun FloatingGlassDock(
         }
     }
 
+    val matchingTabItemTokens = remember {
+        val clear = SolidColor(Color.Transparent)
+        val clearBrush = StateBrush(
+            rest = clear,
+            pressed = clear,
+            selected = clear,
+            focused = clear,
+            selectedPressed = clear,
+            selectedFocused = clear,
+            selectedDisabled = clear,
+            disabled = clear
+        )
+        object : TabItemTokens() {
+            @Composable
+            override fun backgroundBrush(tabItemInfo: TabItemInfo): StateBrush = clearBrush
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Win11TaskbarBg.copy(alpha = 0.96f))
+            .background(win11ChromeBrush())
     ) {
         Box(
             modifier = Modifier
@@ -615,6 +636,7 @@ fun FloatingGlassDock(
                 modifier = Modifier.fillMaxWidth(),
                 selectedIndex = selectedIndex,
                 tabTextAlignment = TabTextAlignment.VERTICAL,
+                tabItemTokens = matchingTabItemTokens,
                 tabBarTokens = borderlessTabBarTokens
             )
         }
@@ -645,7 +667,7 @@ fun KasirNavigationRail(
             modifier = Modifier
                 .width(82.dp)
                 .fillMaxHeight()
-                .background(Win11RailBg)
+                .background(win11ChromeBrush())
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(horizontal = 6.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
