@@ -46,7 +46,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.example.ui.icons.PhosphorPack
+import androidx.compose.foundation.Image
+import com.example.ui.icons.FluentIcons
+import com.example.ui.icons.Win11Icons
 import com.example.ui.theme.Emerald600
 import com.example.ui.theme.Indigo200
 import com.example.ui.theme.Indigo50
@@ -228,14 +230,14 @@ fun BankPickerDialog(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .background(Indigo50, RoundedCornerShape(10.dp)),
+                                .background(PureWhite, RoundedCornerShape(6.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(6.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
-                                imageVector = PhosphorPack.Duotone.Bank,
+                            Image(
+                                imageVector = Win11Icons.Bank,
                                 contentDescription = null,
-                                tint = Indigo600,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                         Spacer(Modifier.width(10.dp))
@@ -248,10 +250,10 @@ fun BankPickerDialog(
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(
-                            imageVector = PhosphorPack.Bold.X,
+                            imageVector = FluentIcons.Dismiss,
                             contentDescription = "Close",
                             tint = Slate500,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -296,10 +298,10 @@ fun BankPickerDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 56.dp)
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .clickable { onSelect(entry.key) }
                                     .testTag("bank_option_${entry.key.lowercase().replace(' ', '_')}"),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(6.dp),
                                 color = if (isSelected) Indigo50 else Slate50,
                                 border = BorderStroke(
                                     width = if (isSelected) 1.5.dp else 1.dp,
@@ -348,10 +350,9 @@ fun BankPickerDialog(
                                     }
                                     if (isSelected) {
                                         Spacer(Modifier.width(8.dp))
-                                        Icon(
-                                            imageVector = PhosphorPack.Fill.CheckCircle,
+                                        Image(
+                                            imageVector = Win11Icons.StatusSuccess,
                                             contentDescription = null,
-                                            tint = Emerald600,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }

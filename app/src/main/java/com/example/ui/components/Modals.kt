@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.example.ui.icons.PhosphorPack
+import com.example.ui.icons.Win11Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -62,8 +62,12 @@ import com.example.data.DownloadFormat
 import com.example.data.Product
 import com.example.data.StoreProfile
 import com.example.data.TransactionRecord
+import com.example.ui.components.FluentTextField
+import com.example.ui.icons.FluentIcons
 import com.example.ui.screens.CartPanelContent
 import com.example.ui.screens.PaperWidthToggle
+import com.example.ui.theme.Amber100
+import com.example.ui.theme.Amber200
 import com.example.ui.theme.Amber600
 import com.example.ui.theme.Emerald200
 import com.example.ui.theme.Emerald50
@@ -84,6 +88,7 @@ import com.example.ui.theme.Sky50
 import com.example.ui.theme.Sky600
 import com.example.ui.theme.Slate100
 import com.example.ui.theme.Slate200
+import com.example.ui.theme.Slate300
 import com.example.ui.theme.Slate400
 import com.example.ui.theme.Slate50
 import com.example.ui.theme.Slate500
@@ -165,8 +170,10 @@ fun ProductFormDialog(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = PureWhite
+            shape = RoundedCornerShape(8.dp),
+            color = PureWhite,
+            border = BorderStroke(1.dp, Slate200),
+            shadowElevation = 6.dp
         ) {
             Column(
                 modifier = Modifier
@@ -187,28 +194,24 @@ fun ProductFormDialog(
                         color = Slate900
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(PhosphorPack.Bold.X, contentDescription = "Close", tint = Slate500, modifier = Modifier.size(20.dp))
+                        Icon(FluentIcons.Dismiss, contentDescription = "Close", tint = Slate600, modifier = Modifier.size(20.dp))
                     }
                 }
 
                 // Name + Photo button
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(state.t("pfNameLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                    OutlinedTextField(
+                    FluentTextField(
                         value = name,
                         onValueChange = { name = it },
-                        placeholder = { Text(state.t("pfNamePh"), fontSize = 13.sp, color = Slate400) },
+                        placeholder = state.t("pfNamePh"),
                         singleLine = true,
-                        trailingIcon = {
+                        trailing = {
                             IconButton(onClick = onOpenPhotoSource) {
-                                Icon(PhosphorPack.Regular.Camera, contentDescription = state.t("photoTitle"), tint = Indigo600, modifier = Modifier.size(20.dp))
+                                Icon(FluentIcons.Camera, contentDescription = state.t("photoTitle"), tint = Indigo600, modifier = Modifier.size(20.dp))
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = fieldColors,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("pf_name_input")
+                        testTag = "pf_name_input"
                     )
                     if (photoBmp != null) {
                         Surface(
@@ -236,7 +239,7 @@ fun ProductFormDialog(
                                     Text(state.t("photoReady"), fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = Slate600)
                                 }
                                 IconButton(onClick = onRemovePhoto) {
-                                    Icon(PhosphorPack.Light.Trash, contentDescription = "Remove Photo", tint = Rose600, modifier = Modifier.size(18.dp))
+                                    Icon(FluentIcons.Delete, contentDescription = "Remove Photo", tint = Rose600, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -247,31 +250,27 @@ fun ProductFormDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.t("pfSkuLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                        OutlinedTextField(
+                        FluentTextField(
                             value = sku,
                             onValueChange = { sku = it.uppercase() },
-                            placeholder = { Text(state.t("pfSkuPh"), fontSize = 12.sp, color = Slate400) },
+                            placeholder = state.t("pfSkuPh"),
                             singleLine = true,
-                            trailingIcon = {
+                            fontSizeSp = 12.5f,
+                            trailing = {
                                 IconButton(onClick = onScanSku) {
-                                    Icon(PhosphorPack.Regular.Barcode, contentDescription = state.t("btnScanBarcode"), tint = Indigo600, modifier = Modifier.size(20.dp))
+                                    Icon(FluentIcons.ScanRegular, contentDescription = state.t("btnScanBarcode"), tint = Indigo600, modifier = Modifier.size(20.dp))
                                 }
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            }
                         )
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.t("pfCatLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                        OutlinedTextField(
+                        FluentTextField(
                             value = category,
                             onValueChange = { category = it },
-                            placeholder = { Text(state.t("pfCatPh"), fontSize = 12.sp, color = Slate400) },
+                            placeholder = state.t("pfCatPh"),
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            fontSizeSp = 12.5f
                         )
                     }
                 }
@@ -280,30 +279,25 @@ fun ProductFormDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.t("pfCostLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                        OutlinedTextField(
+                        FluentTextField(
                             value = cost,
                             onValueChange = { cost = it },
-                            placeholder = { Text(state.t("pfCostPh"), fontSize = 12.sp, color = Slate400) },
+                            placeholder = state.t("pfCostPh"),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            fontSizeSp = 12.5f
                         )
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.t("pfPriceLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                        OutlinedTextField(
+                        FluentTextField(
                             value = price,
                             onValueChange = { price = it },
-                            placeholder = { Text(state.t("pfPricePh"), fontSize = 12.sp, color = Slate400) },
+                            placeholder = state.t("pfPricePh"),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("pf_price_input")
+                            fontSizeSp = 12.5f,
+                            testTag = "pf_price_input"
                         )
                     }
                 }
@@ -316,28 +310,26 @@ fun ProductFormDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(state.t("pfStockLabel"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Slate700)
-                        OutlinedTextField(
+                        FluentTextField(
                             value = stock,
                             onValueChange = { stock = it },
                             enabled = !unlimited,
-                            placeholder = { Text(state.t("pfStockPh"), fontSize = 12.sp, color = Slate400) },
+                            placeholder = state.t("pfStockPh"),
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            fontSizeSp = 12.5f
                         )
                     }
                     Surface(
                         modifier = Modifier
                             .weight(1f)
                             .height(54.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .clickable {
                                 unlimited = !unlimited
                                 if (unlimited) stock = ""
                             },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = Slate50,
                         border = BorderStroke(1.dp, Slate200)
                     ) {
@@ -368,8 +360,9 @@ fun ProductFormDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                        border = BorderStroke(1.dp, Slate300),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -378,7 +371,7 @@ fun ProductFormDialog(
                     }
                     Button(
                         onClick = { onSave(editingProduct?.id, name, sku, category, cost, price, stock, unlimited) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                         modifier = Modifier
                             .weight(1f)
@@ -405,7 +398,7 @@ fun MobileCartDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
                 .heightIn(max = 680.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(10.dp),
             color = PureWhite
         ) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -436,7 +429,7 @@ fun ReceiptModalDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp)
                 .heightIn(max = 740.dp),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(8.dp),
             color = PureWhite
         ) {
             Column(
@@ -451,7 +444,7 @@ fun ReceiptModalDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        Icon(PhosphorPack.Duotone.Receipt, contentDescription = null, tint = Indigo600, modifier = Modifier.size(20.dp))
+                        Image(Win11Icons.Receipt, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(t("rcModalTitle"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Slate900, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -462,8 +455,8 @@ fun ReceiptModalDialog(
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .fillMaxWidth()
-                        .background(Indigo100.copy(alpha = 0.65f), RoundedCornerShape(16.dp))
-                        .border(1.dp, Indigo200, RoundedCornerShape(16.dp))
+                        .background(Indigo100.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                        .border(1.dp, Indigo200, RoundedCornerShape(6.dp))
                         .verticalScroll(rememberScrollState())
                         .padding(14.dp),
                     contentAlignment = Alignment.Center
@@ -474,35 +467,36 @@ fun ReceiptModalDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onPrint,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
                     ) {
-                        Icon(PhosphorPack.Bold.Printer, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Icon(FluentIcons.Printer, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(t("btnPrintReceipt"), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Button(
                         onClick = onOpenDownload,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Emerald600, contentColor = PureWhite),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
                     ) {
-                        Icon(PhosphorPack.Bold.DownloadSimple, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Icon(FluentIcons.ArrowDownload, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(t("btnDownloadReceipt"), fontWeight = FontWeight.Bold, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                    border = BorderStroke(1.dp, Slate300),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp)
@@ -523,7 +517,7 @@ fun DownloadFormatDialog(
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = PureWhite) {
+        Surface(shape = RoundedCornerShape(8.dp), color = PureWhite, border = BorderStroke(1.dp, Slate200)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -538,9 +532,9 @@ fun DownloadFormatDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(84.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(6.dp))
                             .clickable { onSelect(DownloadFormat.PNG) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(6.dp),
                         color = Indigo50,
                         border = BorderStroke(1.dp, Indigo200)
                     ) {
@@ -548,7 +542,7 @@ fun DownloadFormatDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(PhosphorPack.Fill.Image, contentDescription = "PNG", tint = Indigo700, modifier = Modifier.size(28.dp))
+                            Icon(FluentIcons.ImageFile, contentDescription = "PNG", tint = Indigo700, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.height(4.dp))
                             Text("PNG", color = Indigo700, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         }
@@ -557,9 +551,9 @@ fun DownloadFormatDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(84.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(6.dp))
                             .clickable { onSelect(DownloadFormat.PDF) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(6.dp),
                         color = Rose50,
                         border = BorderStroke(1.dp, Rose200)
                     ) {
@@ -567,7 +561,7 @@ fun DownloadFormatDialog(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(PhosphorPack.Fill.FilePdf, contentDescription = "PDF", tint = Rose600, modifier = Modifier.size(28.dp))
+                            Icon(FluentIcons.PdfFile, contentDescription = "PDF", tint = Rose600, modifier = Modifier.size(28.dp))
                             Spacer(Modifier.height(4.dp))
                             Text("PDF", color = Rose600, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                         }
@@ -575,8 +569,9 @@ fun DownloadFormatDialog(
                 }
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                    border = BorderStroke(1.dp, Slate300),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(44.dp)
@@ -610,7 +605,7 @@ fun QrisPaymentDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = PureWhite) {
+        Surface(shape = RoundedCornerShape(8.dp), color = PureWhite, border = BorderStroke(1.dp, Slate200)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -627,16 +622,17 @@ fun QrisPaymentDialog(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .background(Indigo50, RoundedCornerShape(10.dp)),
+                                .background(PureWhite, RoundedCornerShape(6.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(6.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(PhosphorPack.Duotone.QrCode, contentDescription = null, tint = Indigo600, modifier = Modifier.size(18.dp))
+                            Image(Win11Icons.QrCode, contentDescription = null, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(t("qrisTitle"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Slate900)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(PhosphorPack.Bold.X, contentDescription = "Close", tint = Slate500, modifier = Modifier.size(20.dp))
+                        Icon(FluentIcons.Dismiss, contentDescription = "Close", tint = Slate500, modifier = Modifier.size(18.dp))
                     }
                 }
                 HorizontalDivider(color = Slate100)
@@ -755,8 +751,9 @@ fun QrisPaymentDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                        border = BorderStroke(1.dp, Slate300),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -765,7 +762,7 @@ fun QrisPaymentDialog(
                     }
                     Button(
                         onClick = onConfirmPaid,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                         modifier = Modifier
                             .weight(1f)
@@ -792,7 +789,7 @@ fun TransferPaymentDialog(
     val brand = remember(bi.bank) { Formatters.bankBrandFor(bi.bank) }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = PureWhite) {
+        Surface(shape = RoundedCornerShape(8.dp), color = PureWhite, border = BorderStroke(1.dp, Slate200)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -809,16 +806,17 @@ fun TransferPaymentDialog(
                         Box(
                             modifier = Modifier
                                 .size(34.dp)
-                                .background(Sky50, RoundedCornerShape(10.dp)),
+                                .background(PureWhite, RoundedCornerShape(6.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(6.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(PhosphorPack.Duotone.Bank, contentDescription = null, tint = Sky600, modifier = Modifier.size(18.dp))
+                            Image(Win11Icons.Bank, contentDescription = null, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(t("pmTransferTitle"), fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Slate900)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(PhosphorPack.Bold.X, contentDescription = "Close", tint = Slate500, modifier = Modifier.size(20.dp))
+                        Icon(FluentIcons.Dismiss, contentDescription = "Close", tint = Slate500, modifier = Modifier.size(18.dp))
                     }
                 }
                 HorizontalDivider(color = Slate100)
@@ -884,7 +882,7 @@ fun TransferPaymentDialog(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(PhosphorPack.Bold.Copy, contentDescription = t("copyLabel"), tint = Indigo700, modifier = Modifier.size(13.dp))
+                                        Icon(FluentIcons.Copy, contentDescription = t("copyLabel"), tint = Indigo700, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(4.dp))
                                         Text(t("copyLabel"), color = Indigo700, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
                                     }
@@ -917,8 +915,9 @@ fun TransferPaymentDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                        border = BorderStroke(1.dp, Slate300),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -927,7 +926,7 @@ fun TransferPaymentDialog(
                     }
                     Button(
                         onClick = onConfirmPaid,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                         modifier = Modifier
                             .weight(1f)
@@ -951,7 +950,7 @@ fun ConfirmDeleteDialog(
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = PureWhite) {
+        Surface(shape = RoundedCornerShape(8.dp), color = PureWhite, border = BorderStroke(1.dp, Slate200)) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -962,10 +961,11 @@ fun ConfirmDeleteDialog(
                 Box(
                     modifier = Modifier
                         .size(52.dp)
-                        .background(Rose50, CircleShape),
+                        .background(Amber100, RoundedCornerShape(8.dp))
+                        .border(1.dp, Amber200, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(PhosphorPack.Fill.Warning, contentDescription = null, tint = Amber600, modifier = Modifier.size(28.dp))
+                    Image(Win11Icons.StatusWarning, contentDescription = null, modifier = Modifier.size(30.dp))
                 }
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Slate900, textAlign = TextAlign.Center)
                 Text(text, fontSize = 12.5.sp, color = Slate500, textAlign = TextAlign.Center)
@@ -973,8 +973,9 @@ fun ConfirmDeleteDialog(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Slate100, contentColor = Slate700),
+                        border = BorderStroke(1.dp, Slate300),
                         modifier = Modifier
                             .weight(1f)
                             .height(46.dp)
@@ -983,7 +984,7 @@ fun ConfirmDeleteDialog(
                     }
                     Button(
                         onClick = onConfirm,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Rose600, contentColor = PureWhite),
                         modifier = Modifier
                             .weight(1f)

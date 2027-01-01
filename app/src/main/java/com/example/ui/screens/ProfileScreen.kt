@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.example.ui.icons.PhosphorPack
+import com.example.ui.icons.Win11Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -70,9 +70,11 @@ import com.example.ui.components.BankPickerDialog
 import com.example.ui.components.CheckerboardBackground
 import com.example.ui.components.FinLogoSvg
 import com.example.ui.components.FlagBadge
+import com.example.ui.components.FluentTextField
 import com.example.ui.components.IndigoSwitch
 import com.example.ui.components.ReceiptSheet
 import com.example.ui.components.SectionHeader
+import com.example.ui.icons.FluentIcons
 import com.example.ui.components.SurfaceCard
 import com.example.ui.components.ViewHeader
 import com.example.ui.components.sampleReceiptTx
@@ -116,6 +118,9 @@ import com.example.util.Formatters
 import com.example.util.ImageUtils
 import com.example.util.QrisUtils
 import kotlin.math.roundToInt
+import com.microsoft.fluentui.theme.token.controlTokens.ButtonSize
+import com.microsoft.fluentui.theme.token.controlTokens.ButtonStyle
+import com.microsoft.fluentui.tokenized.controls.Button as FluentButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -173,122 +178,111 @@ fun ProfileScreen(
                 top = topPadding.calculateTopPadding() + 14.dp,
                 start = 14.dp,
                 end = 14.dp,
-                bottom = 112.dp
+                bottom = 24.dp
             ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         ViewHeader(
-            icon = PhosphorPack.Duotone.User,
+            icon = Win11Icons.Person,
             title = state.t("profTitle"),
-            subtitle = state.t("profSubtitle")
+            subtitle = state.t("profSubtitle"),
+            useOriginalColor = true
         )
 
         // 1. Identitas Toko
         SurfaceCard(padding = 16.dp) {
             SectionHeader(
-                icon = PhosphorPack.Duotone.Storefront,
+                icon = Win11Icons.Storefront,
                 title = state.t("profIdentityTitle"),
-                subtitle = state.t("profIdentityDesc")
+                subtitle = state.t("profIdentityDesc"),
+                useOriginalColor = true
             )
             Spacer(Modifier.height(12.dp))
             LabeledField(state.t("profNameLabel")) {
-                OutlinedTextField(
+                FluentTextField(
                     value = storeName,
                     onValueChange = {
                         storeName = it
                         vm.updateIdentityLive(storeName = it)
                     },
-                    placeholder = { Text(state.t("profNamePh"), fontSize = 13.sp, color = Slate400) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
+                    placeholder = state.t("profNamePh"),
+                    singleLine = true
                 )
             }
             Spacer(Modifier.height(10.dp))
             LabeledField(state.t("profAddrLabel")) {
-                OutlinedTextField(
+                FluentTextField(
                     value = address,
                     onValueChange = {
                         address = it
                         vm.updateIdentityLive(address = it)
                     },
-                    placeholder = { Text(state.t("profAddrPh"), fontSize = 13.sp, color = Slate400) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
+                    placeholder = state.t("profAddrPh"),
+                    singleLine = true
                 )
             }
             Spacer(Modifier.height(10.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(modifier = Modifier.weight(1f)) {
                     LabeledField(state.t("profPhoneLabel")) {
-                        OutlinedTextField(
+                        FluentTextField(
                             value = phone,
                             onValueChange = {
                                 phone = it
                                 vm.updateIdentityLive(phone = it)
                             },
-                            placeholder = { Text(state.t("profPhonePh"), fontSize = 12.sp, color = Slate400, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            placeholder = state.t("profPhonePh"),
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            fontSizeSp = 12.5f
                         )
                     }
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     LabeledField(state.t("profCashierLabel")) {
-                        OutlinedTextField(
+                        FluentTextField(
                             value = cashierName,
                             onValueChange = {
                                 cashierName = it
                                 vm.updateIdentityLive(cashierName = it)
                             },
-                            placeholder = { Text(state.t("profCashierPh"), fontSize = 12.sp, color = Slate400, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            placeholder = state.t("profCashierPh"),
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            fontSizeSp = 12.5f
                         )
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Button(
+            FluentButton(
                 onClick = { vm.saveStoreIdentity(storeName, address, phone, cashierName) },
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .testTag("btn_save_identity")
-            ) {
-                Icon(PhosphorPack.Bold.FloppyDisk, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(state.t("btnSaveIdentity"), fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-            }
+                    .testTag("btn_save_identity"),
+                style = ButtonStyle.Button,
+                size = ButtonSize.Large,
+                icon = FluentIcons.Save,
+                text = state.t("btnSaveIdentity")
+            )
         }
 
         // 1b. Metode Pembayaran
         SurfaceCard(padding = 16.dp) {
             SectionHeader(
-                icon = PhosphorPack.Duotone.CreditCard,
+                icon = Win11Icons.Wallet,
                 title = state.t("pmTitle"),
                 subtitle = state.t("pmSubtitle"),
-                iconBg = Sky50,
-                iconBorder = Sky200,
-                iconTint = Sky600
+                useOriginalColor = true
             )
             Spacer(Modifier.height(12.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Cash
                 PaymentMethodRow(
-                    icon = PhosphorPack.Duotone.Money,
+                    icon = Win11Icons.Money,
                     iconBg = Emerald50,
                     iconTint = Emerald600,
+                    useOriginalColor = true,
                     title = "Cash / Tunai",
                     desc = state.t("pmCashDesc"),
                     trailing = {
@@ -301,9 +295,9 @@ fun ProfileScreen(
 
                 // QRIS Dinamis (EMVCo)
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -323,10 +317,11 @@ fun ProfileScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(34.dp)
-                                        .background(Indigo50, RoundedCornerShape(10.dp)),
+                                        .background(PureWhite, RoundedCornerShape(6.dp))
+                                        .border(1.dp, Slate200, RoundedCornerShape(6.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(PhosphorPack.Duotone.QrCode, contentDescription = null, tint = Indigo600, modifier = Modifier.size(18.dp))
+                                    Image(Win11Icons.QrCode, contentDescription = null, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -343,12 +338,12 @@ fun ProfileScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Button(
                                     onClick = onPickQris,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(4.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                     modifier = Modifier.height(34.dp)
                                 ) {
-                                    Icon(PhosphorPack.Light.UploadSimple, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Icon(FluentIcons.ArrowUpload, contentDescription = null, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(
                                         text = if (profile.hasQris) state.t("rsLogoReplace") else state.t("btnUploadLogo"),
@@ -361,14 +356,14 @@ fun ProfileScreen(
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
                                             .size(34.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(4.dp))
                                             .clickable(onClick = vm::removeQris),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(4.dp),
                                         color = Rose50,
                                         border = BorderStroke(1.dp, Rose200)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(PhosphorPack.Light.Trash, contentDescription = "Delete QRIS", tint = Rose600, modifier = Modifier.size(15.dp))
+                                            Icon(FluentIcons.Delete, contentDescription = "Delete QRIS", tint = Rose600, modifier = Modifier.size(15.dp))
                                         }
                                     }
                                 }
@@ -491,9 +486,9 @@ fun ProfileScreen(
 
                 // Transfer Bank
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -510,10 +505,11 @@ fun ProfileScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(34.dp)
-                                        .background(Sky50, RoundedCornerShape(10.dp)),
+                                        .background(PureWhite, RoundedCornerShape(6.dp))
+                                        .border(1.dp, Slate200, RoundedCornerShape(6.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(PhosphorPack.Duotone.Bank, contentDescription = null, tint = Sky600, modifier = Modifier.size(18.dp))
+                                    Image(Win11Icons.Bank, contentDescription = null, modifier = Modifier.size(20.dp))
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column {
@@ -538,10 +534,10 @@ fun ProfileScreen(
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(4.dp))
                                         .clickable { showBankPicker = true }
                                         .testTag("btn_select_bank"),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(4.dp),
                                     color = PureWhite,
                                     border = BorderStroke(1.dp, if (hasSelectedBank) Indigo200 else Slate300)
                                 ) {
@@ -561,21 +557,20 @@ fun ProfileScreen(
                                                     bankName = profile.bankInfo.bank,
                                                     modifier = Modifier.size(width = 52.dp, height = 30.dp),
                                                     padding = 3.dp,
-                                                    cornerRadius = 7.dp
+                                                    cornerRadius = 4.dp
                                                 )
                                             } else {
                                                 Box(
                                                     modifier = Modifier
                                                         .size(width = 52.dp, height = 30.dp)
-                                                        .background(Sky50, RoundedCornerShape(7.dp))
-                                                        .border(1.dp, Sky200, RoundedCornerShape(7.dp)),
+                                                        .background(Sky50, RoundedCornerShape(4.dp))
+                                                        .border(1.dp, Sky200, RoundedCornerShape(4.dp)),
                                                     contentAlignment = Alignment.Center
                                                 ) {
-                                                    Icon(
-                                                        imageVector = PhosphorPack.Duotone.Bank,
+                                                    Image(
+                                                        imageVector = Win11Icons.Bank,
                                                         contentDescription = null,
-                                                        tint = Sky600,
-                                                        modifier = Modifier.size(16.dp)
+                                                        modifier = Modifier.size(18.dp)
                                                     )
                                                 }
                                             }
@@ -591,7 +586,7 @@ fun ProfileScreen(
                                         }
                                         Spacer(Modifier.width(8.dp))
                                         Icon(
-                                            imageVector = PhosphorPack.Bold.CaretRight,
+                                            imageVector = FluentIcons.ChevronRight,
                                             contentDescription = state.t("selectBankLabel"),
                                             tint = Slate500,
                                             modifier = Modifier.size(16.dp)
@@ -613,7 +608,7 @@ fun ProfileScreen(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Box(modifier = Modifier.weight(1f)) {
                                     LabeledField(state.t("accountNoLabel")) {
-                                        OutlinedTextField(
+                                        FluentTextField(
                                             value = bankAccount,
                                             onValueChange = {
                                                 bankAccount = it
@@ -621,24 +616,20 @@ fun ProfileScreen(
                                             },
                                             singleLine = true,
                                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            shape = RoundedCornerShape(12.dp),
-                                            colors = fieldColors,
-                                            modifier = Modifier.fillMaxWidth()
+                                            fontSizeSp = 12.5f
                                         )
                                     }
                                 }
                                 Box(modifier = Modifier.weight(1f)) {
                                     LabeledField(state.t("accountHolderLabel")) {
-                                        OutlinedTextField(
+                                        FluentTextField(
                                             value = bankHolder,
                                             onValueChange = {
                                                 bankHolder = it
                                                 vm.updateBankInfo(holder = it)
                                             },
                                             singleLine = true,
-                                            shape = RoundedCornerShape(12.dp),
-                                            colors = fieldColors,
-                                            modifier = Modifier.fillMaxWidth()
+                                            fontSizeSp = 12.5f
                                         )
                                     }
                                 }
@@ -653,12 +644,10 @@ fun ProfileScreen(
         // 2. Pengaturan Struk
         SurfaceCard(padding = 16.dp) {
             SectionHeader(
-                icon = PhosphorPack.Duotone.SlidersHorizontal,
+                icon = Win11Icons.Settings,
                 title = state.t("rsTitle"),
                 subtitle = state.t("rsSubtitle"),
-                iconBg = Violet50,
-                iconBorder = Violet200,
-                iconTint = Violet600
+                useOriginalColor = true
             )
             Spacer(Modifier.height(12.dp))
 
@@ -672,9 +661,9 @@ fun ProfileScreen(
 
                 // Logo card
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -694,12 +683,12 @@ fun ProfileScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Button(
                                     onClick = onPickLogo,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(4.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                     modifier = Modifier.height(34.dp)
                                 ) {
-                                    Icon(PhosphorPack.Light.UploadSimple, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Icon(FluentIcons.ArrowUpload, contentDescription = null, modifier = Modifier.size(14.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(if (profile.hasLogo) state.t("rsLogoReplace") else state.t("btnUploadLogo"), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -708,14 +697,14 @@ fun ProfileScreen(
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
                                             .size(34.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(4.dp))
                                             .clickable(onClick = vm::removeLogo),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = RoundedCornerShape(4.dp),
                                         color = Rose50,
                                         border = BorderStroke(1.dp, Rose200)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(PhosphorPack.Light.Trash, contentDescription = "Delete Logo", tint = Rose600, modifier = Modifier.size(15.dp))
+                                            Icon(FluentIcons.Delete, contentDescription = "Delete Logo", tint = Rose600, modifier = Modifier.size(15.dp))
                                         }
                                     }
                                 }
@@ -801,11 +790,11 @@ fun ProfileScreen(
                             }
                             OutlinedButton(
                                 onClick = vm::toggleLogoBackgroundRemoval,
-                                shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, Slate200),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, Slate300),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(PhosphorPack.Duotone.MagicWand, contentDescription = null, tint = Indigo600, modifier = Modifier.size(16.dp))
+                                Icon(FluentIcons.MagicWand, contentDescription = null, tint = Indigo600, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     text = state.t(if (profile.logoBgRemoved) "rsLogoRestoreBg" else "rsLogoRmBg"),
@@ -820,9 +809,9 @@ fun ProfileScreen(
 
                 // Barcode / QRCode selector
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -835,21 +824,21 @@ fun ProfileScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Slate200.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                                .padding(4.dp),
+                                .background(Slate200.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                                .padding(3.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             listOf(
-                                Triple(CodeMode.NONE, state.t("rsCodeOff"), PhosphorPack.Regular.Prohibit),
-                                Triple(CodeMode.BARCODE, "Barcode", PhosphorPack.Regular.Barcode),
-                                Triple(CodeMode.QR, "QRCode", PhosphorPack.Regular.QrCode)
+                                Triple(CodeMode.NONE, state.t("rsCodeOff"), FluentIcons.Prohibit),
+                                Triple(CodeMode.BARCODE, "Barcode", FluentIcons.BarcodeGlyph),
+                                Triple(CodeMode.QR, "QRCode", FluentIcons.QrCode)
                             ).forEach { (mode, label, icon) ->
                                 val active = profile.codeMode == mode
                                 Row(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(38.dp)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(4.dp))
                                         .background(if (active) Indigo600 else Color.Transparent)
                                         .clickable { vm.updateReceiptSettings(codeMode = mode) },
                                     verticalAlignment = Alignment.CenterVertically,
@@ -876,9 +865,9 @@ fun ProfileScreen(
 
                 // Header note
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -901,18 +890,17 @@ fun ProfileScreen(
                             )
                         }
                         if (profile.showHeaderNote) {
-                            OutlinedTextField(
+                            FluentTextField(
                                 value = headerNote,
                                 onValueChange = {
                                     headerNote = it
                                     vm.updateReceiptSettings(headerNote = it)
                                 },
-                                placeholder = { Text(state.t("rsHeaderPh"), fontSize = 12.sp, color = Slate400) },
+                                placeholder = state.t("rsHeaderPh"),
+                                singleLine = false,
                                 minLines = 2,
                                 maxLines = 3,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = fieldColors,
-                                modifier = Modifier.fillMaxWidth()
+                                fontSizeSp = 12.5f
                             )
                         }
                     }
@@ -920,9 +908,9 @@ fun ProfileScreen(
 
                 // Footer note
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = Slate50,
-                    border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+                    border = BorderStroke(1.dp, Slate200)
                 ) {
                     Column(
                         modifier = Modifier
@@ -945,18 +933,17 @@ fun ProfileScreen(
                             )
                         }
                         if (profile.showFooterNote) {
-                            OutlinedTextField(
+                            FluentTextField(
                                 value = footerNote,
                                 onValueChange = {
                                     footerNote = it
                                     vm.updateReceiptSettings(footerNote = it)
                                 },
-                                placeholder = { Text(state.t("rsFooterPh"), fontSize = 12.sp, color = Slate400) },
+                                placeholder = state.t("rsFooterPh"),
+                                singleLine = false,
                                 minLines = 2,
                                 maxLines = 3,
-                                shape = RoundedCornerShape(12.dp),
-                                colors = fieldColors,
-                                modifier = Modifier.fillMaxWidth()
+                                fontSizeSp = 12.5f
                             )
                         }
                     }
@@ -964,7 +951,7 @@ fun ProfileScreen(
 
                 // Auto Cut
                 PaymentMethodRow(
-                    icon = PhosphorPack.Duotone.Scissors,
+                    icon = FluentIcons.Scissors,
                     iconBg = Indigo50,
                     iconTint = Indigo600,
                     title = state.t("rsAutoCutLabel"),
@@ -986,7 +973,7 @@ fun ProfileScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SectionHeader(icon = PhosphorPack.Duotone.Receipt, title = state.t("profPreviewTitle"))
+                SectionHeader(icon = Win11Icons.Receipt, title = state.t("profPreviewTitle"), useOriginalColor = true)
                 PaperWidthToggle(
                     paperWidth = profile.paperWidth,
                     onSelect = vm::setPaperWidth
@@ -996,8 +983,8 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Indigo100.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
-                    .border(1.dp, Indigo200, RoundedCornerShape(14.dp))
+                    .background(Indigo100.copy(alpha = 0.55f), RoundedCornerShape(6.dp))
+                    .border(1.dp, Indigo200, RoundedCornerShape(6.dp))
                     .padding(14.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -1009,12 +996,10 @@ fun ProfileScreen(
         // 4. Bahasa & Mata Uang
         SurfaceCard(padding = 16.dp) {
             SectionHeader(
-                icon = PhosphorPack.Duotone.Globe,
+                icon = Win11Icons.Globe,
                 title = state.t("profLocaleTitle"),
                 subtitle = state.t("profLocaleDesc"),
-                iconBg = Emerald50,
-                iconBorder = Emerald200,
-                iconTint = Emerald600
+                useOriginalColor = true
             )
             Spacer(Modifier.height(12.dp))
 
@@ -1023,10 +1008,10 @@ fun ProfileScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Slate100, RoundedCornerShape(12.dp))
-                    .border(1.dp, Slate200, RoundedCornerShape(12.dp))
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .background(Slate100, RoundedCornerShape(6.dp))
+                    .border(1.dp, Slate200, RoundedCornerShape(6.dp))
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 listOf(
                     Triple(AppLanguage.ID, "ID", "ID · Indonesia"),
@@ -1037,7 +1022,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .weight(1f)
                             .height(44.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .background(if (active) Indigo600 else Color.Transparent)
                             .clickable { vm.setLanguage(lang) }
                             .testTag("lang_${lang.code}"),
@@ -1084,9 +1069,9 @@ fun ProfileScreen(
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (active) Indigo600 else Slate50)
-                            .border(1.dp, if (active) Indigo600 else Slate200, RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(if (active) Indigo600 else PureWhite)
+                            .border(1.dp, if (active) Indigo600 else Slate300, RoundedCornerShape(4.dp))
                             .clickable { vm.setCurrency(meta.code) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -1108,42 +1093,35 @@ fun ProfileScreen(
         // 5. Manajemen Data (Backup & Restore)
         SurfaceCard(padding = 16.dp) {
             SectionHeader(
-                icon = PhosphorPack.Duotone.Database,
+                icon = Win11Icons.Database,
                 title = state.t("profDataTitle"),
                 subtitle = state.t("profDataDesc"),
-                iconBg = Amber50,
-                iconBorder = Amber200,
-                iconTint = Amber600
+                useOriginalColor = true
             )
             Spacer(Modifier.height(12.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(
+                FluentButton(
                     onClick = onBackupJson,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("btn_backup_json")
-                ) {
-                    Icon(PhosphorPack.Bold.DownloadSimple, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(state.t("btnBackupJson"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-                OutlinedButton(
+                        .testTag("btn_backup_json"),
+                    style = ButtonStyle.Button,
+                    size = ButtonSize.Large,
+                    icon = FluentIcons.ArrowDownload,
+                    text = state.t("btnBackupJson")
+                )
+                FluentButton(
                     onClick = onRestoreJson,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Slate200),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Slate100, contentColor = Slate700),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("btn_restore_json")
-                ) {
-                    Icon(PhosphorPack.Bold.UploadSimple, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(state.t("btnRestoreJson"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
+                        .testTag("btn_restore_json"),
+                    style = ButtonStyle.OutlinedButton,
+                    size = ButtonSize.Large,
+                    icon = FluentIcons.ArrowUpload,
+                    text = state.t("btnRestoreJson")
+                )
             }
         }
 
@@ -1180,8 +1158,8 @@ fun PaperWidthToggle(
 ) {
     Row(
         modifier = Modifier
-            .background(Slate100, RoundedCornerShape(8.dp))
-            .border(1.dp, Slate200, RoundedCornerShape(8.dp))
+            .background(Slate100, RoundedCornerShape(6.dp))
+            .border(1.dp, Slate200, RoundedCornerShape(6.dp))
             .padding(2.dp)
     ) {
         listOf("58", "80").forEach { mm ->
@@ -1189,7 +1167,7 @@ fun PaperWidthToggle(
             Box(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(4.dp))
                     .background(if (active) Indigo600 else Color.Transparent)
                     .clickable { onSelect(mm) }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -1227,9 +1205,9 @@ private fun SettingToggleCard(
     onCheckedChange: (Boolean) -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(6.dp),
         color = Slate50,
-        border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+        border = BorderStroke(1.dp, Slate200)
     ) {
         Row(
             modifier = Modifier
@@ -1255,12 +1233,13 @@ private fun PaymentMethodRow(
     iconTint: Color,
     title: String,
     desc: String,
+    useOriginalColor: Boolean = false,
     trailing: @Composable () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(6.dp),
         color = Slate50,
-        border = BorderStroke(1.dp, Slate200.copy(alpha = 0.85f))
+        border = BorderStroke(1.dp, Slate200)
     ) {
         Row(
             modifier = Modifier
@@ -1273,10 +1252,15 @@ private fun PaymentMethodRow(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .background(iconBg, RoundedCornerShape(10.dp)),
+                        .background(if (useOriginalColor) PureWhite else iconBg, RoundedCornerShape(6.dp))
+                        .then(if (useOriginalColor) Modifier.border(1.dp, Slate200, RoundedCornerShape(6.dp)) else Modifier),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
+                    if (useOriginalColor) {
+                        Image(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                    } else {
+                        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {

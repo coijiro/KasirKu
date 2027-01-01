@@ -22,7 +22,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.ui.icons.PhosphorPack
+import com.example.ui.icons.FluentIcons
+import com.example.ui.icons.Win11Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -78,6 +79,9 @@ import com.example.ui.viewmodel.KasirUiState
 import com.example.ui.viewmodel.KasirViewModel
 import com.example.util.Formatters
 import com.example.util.ImageUtils
+import com.microsoft.fluentui.theme.token.controlTokens.ButtonSize
+import com.microsoft.fluentui.theme.token.controlTokens.ButtonStyle
+import com.microsoft.fluentui.tokenized.controls.Button as FluentButton
 
 @Composable
 fun ProductsScreen(
@@ -101,21 +105,19 @@ fun ProductsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ViewHeader(
-            icon = PhosphorPack.Duotone.Package,
+            icon = Win11Icons.ExplorerBox,
             title = state.t("prodTitle"),
             subtitle = state.t("prodSubtitle"),
+            useOriginalColor = true,
             trailing = {
-                Button(
+                FluentButton(
                     onClick = vm::openAddProductModal,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo600, contentColor = PureWhite),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                    modifier = Modifier.testTag("btn_add_product")
-                ) {
-                    Icon(PhosphorPack.Bold.Plus, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(state.t("btnAdd"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
+                    modifier = Modifier.testTag("btn_add_product"),
+                    style = ButtonStyle.Button,
+                    size = ButtonSize.Medium,
+                    icon = FluentIcons.Add,
+                    text = state.t("btnAdd")
+                )
             }
         )
 
@@ -139,14 +141,15 @@ fun ProductsScreen(
 
         if (filtered.isEmpty()) {
             EmptyStateCard(
-                icon = PhosphorPack.Thin.Package,
+                icon = Win11Icons.ExplorerBox,
                 title = state.t("prodEmptyTitle"),
-                description = state.t("prodEmptyDesc")
+                description = state.t("prodEmptyDesc"),
+                useOriginalColor = true
             )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 260.dp),
-                contentPadding = PaddingValues(bottom = 112.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize()
@@ -197,164 +200,166 @@ private fun ProductCatalogCard(
         if (product.photoPath.isNotBlank()) ImageUtils.loadBitmap(product.photoPath) else null
     }
 
-    SurfaceCard(padding = 16.dp) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-                if (photoBitmap != null) {
-                    Image(
-                        bitmap = photoBitmap.asImageBitmap(),
-                        contentDescription = product.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, Slate200, RoundedCornerShape(12.dp))
-                            .background(Slate50)
-                    )
-                    Spacer(Modifier.width(10.dp))
+    SurfaceCard(padding = 0.dp) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                    if (photoBitmap != null) {
+                        Image(
+                            bitmap = photoBitmap.asImageBitmap(),
+                            contentDescription = product.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(6.dp))
+                                .background(Slate50)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (showSku && product.sku.isNotBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(bottom = 4.dp)
+                                    .background(Indigo50, RoundedCornerShape(4.dp))
+                                    .border(1.dp, Indigo200, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = product.sku,
+                                    color = Indigo700,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+                        Text(
+                            text = product.name,
+                            color = Slate900,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            lineHeight = 18.sp
+                        )
+                        if (product.category.isNotBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .background(Sky50, RoundedCornerShape(4.dp))
+                                    .border(1.dp, Sky200, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    text = product.category,
+                                    color = Sky700,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 10.sp
+                                )
+                            }
+                        }
+                    }
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    if (showSku && product.sku.isNotBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .padding(bottom = 4.dp)
-                                .background(Indigo50, RoundedCornerShape(6.dp))
-                                .border(1.dp, Indigo200, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = product.sku,
-                                color = Indigo700,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 10.sp
-                            )
-                        }
-                    }
+                Spacer(Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(4.dp),
+                    color = stockBg,
+                    border = BorderStroke(1.dp, stockBorder)
+                ) {
                     Text(
-                        text = product.name,
-                        color = Slate900,
+                        text = "$stockLabel: $stockText",
+                        color = stockFg,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        lineHeight = 18.sp
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
-                    if (product.category.isNotBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 4.dp)
-                                .background(Sky50, RoundedCornerShape(6.dp))
-                                .border(1.dp, Sky200, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = product.category,
-                                color = Sky700,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 10.sp
-                            )
-                        }
-                    }
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Surface(
-                shape = CircleShape,
-                color = stockBg,
-                border = BorderStroke(1.dp, stockBorder)
+
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = Formatters.formatMoney(product.price, currency),
+                color = Indigo700,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Emerald50, RoundedCornerShape(6.dp))
+                    .border(1.dp, Emerald200, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$stockLabel: $stockText",
-                    color = stockFg,
+                    text = "$costLabel: ${Formatters.formatMoney(product.cost, currency)}",
+                    color = Slate700,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(text = "  •  ", color = Slate400, fontSize = 10.5.sp)
+                Text(
+                    text = "$marginLabel: ${Formatters.formatMoney(margin, currency)}",
+                    color = Emerald700,
+                    fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
                     maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = Formatters.formatMoney(product.price, currency),
-            color = Indigo700,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp
-        )
-        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = Slate200)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Emerald50.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-                .border(1.dp, Emerald200.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "$costLabel: ${Formatters.formatMoney(product.cost, currency)}",
-                color = Slate700,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Medium
-            )
-            Text(text = "  •  ", color = Slate400, fontSize = 10.5.sp)
-            Text(
-                text = "$marginLabel: ${Formatters.formatMoney(margin, currency)}",
-                color = Emerald700,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Spacer(Modifier.height(10.dp))
-        HorizontalDivider(color = Slate200)
-        Spacer(Modifier.height(10.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
+                .background(Slate50)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .clickable(onClick = onEdit)
                     .testTag("btn_edit_${product.id}"),
-                shape = RoundedCornerShape(12.dp),
-                color = Indigo50,
+                shape = RoundedCornerShape(4.dp),
+                color = PureWhite,
                 border = BorderStroke(1.dp, Indigo200)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(PhosphorPack.Bold.PencilSimple, contentDescription = editLabel, tint = Indigo700, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text(editLabel, color = Indigo700, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Icon(FluentIcons.Edit, contentDescription = editLabel, tint = Indigo700, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(editLabel, color = Indigo700, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
                 }
             }
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .clickable(onClick = onDelete)
                     .testTag("btn_del_${product.id}"),
-                shape = RoundedCornerShape(12.dp),
-                color = Rose50,
+                shape = RoundedCornerShape(4.dp),
+                color = PureWhite,
                 border = BorderStroke(1.dp, Rose200)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(PhosphorPack.Bold.Trash, contentDescription = deleteLabel, tint = Rose600, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(5.dp))
-                    Text(deleteLabel, color = Rose600, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Icon(FluentIcons.Delete, contentDescription = deleteLabel, tint = Rose600, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(deleteLabel, color = Rose600, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
                 }
             }
         }

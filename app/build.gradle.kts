@@ -96,6 +96,7 @@ dependencies {
   // Replaced monolithic 26MB phosphor-icon AAR with lightweight com.example.ui.icons.PhosphorPack subset
   // implementation(libs.phosphor.icon)
   implementation(libs.androidx.compose.material3)
+  implementation(libs.androidx.compose.runtime.livedata)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
   implementation(libs.androidx.compose.ui.tooling.preview)
@@ -111,6 +112,10 @@ dependencies {
   implementation(libs.coil.svg)
   implementation(libs.idn.finlogos)
   implementation(libs.zxing.core)
+  implementation(libs.fluentui.core)
+  implementation(libs.fluentui.controls)
+  implementation(libs.fluentui.tablayout)
+  implementation(libs.fluentui.topappbars)
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)
   // Uncomment to use Firestore:

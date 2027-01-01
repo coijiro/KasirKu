@@ -77,11 +77,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.ui.icons.PhosphorPack
+import androidx.compose.foundation.Image
+import com.example.ui.icons.FluentIcons
+import com.example.ui.icons.Win11Icons
 import com.example.ui.theme.Indigo400
 import com.example.ui.theme.Indigo500
 import com.example.ui.theme.Indigo600
 import com.example.ui.theme.PureWhite
+import com.example.ui.theme.Slate100
 import com.example.ui.theme.Slate500
 import com.example.ui.theme.Slate900
 import com.google.zxing.BarcodeFormat
@@ -150,10 +153,9 @@ fun BarcodeScannerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = PhosphorPack.Duotone.Barcode,
+                        Image(
+                            imageVector = Win11Icons.Scan,
                             contentDescription = null,
-                            tint = Indigo600,
                             modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.width(8.dp))
@@ -172,22 +174,24 @@ fun BarcodeScannerDialog(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(if (torchEnabled) Indigo600 else Color(0xFFF1F5F9)),
+                                        .background(if (torchEnabled) Indigo600 else Slate100),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    TorchBoltIcon(
+                                    Icon(
+                                        imageVector = if (torchEnabled) FluentIcons.FlashFilled else FluentIcons.FlashOffRegular,
+                                        contentDescription = "Toggle flash",
                                         tint = if (torchEnabled) PureWhite else Slate500,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
                         }
                         IconButton(onClick = onDismiss) {
                             Icon(
-                                PhosphorPack.Bold.X,
+                                FluentIcons.Dismiss,
                                 contentDescription = "Close",
                                 tint = Slate500,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
@@ -228,7 +232,7 @@ fun BarcodeScannerDialog(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = PhosphorPack.Light.Camera,
+                                imageVector = FluentIcons.Camera,
                                 contentDescription = null,
                                 tint = PureWhite.copy(alpha = 0.7f),
                                 modifier = Modifier.size(44.dp)
@@ -246,7 +250,7 @@ fun BarcodeScannerDialog(
                                         containerColor = Indigo600,
                                         contentColor = PureWhite
                                     ),
-                                    shape = RoundedCornerShape(10.dp)
+                                    shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(grantPermLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -281,27 +285,6 @@ fun BarcodeScannerDialog(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun TorchBoltIcon(
-    tint: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            moveTo(w * 0.58f, h * 0.08f)
-            lineTo(w * 0.22f, h * 0.54f)
-            lineTo(w * 0.49f, h * 0.54f)
-            lineTo(w * 0.42f, h * 0.92f)
-            lineTo(w * 0.78f, h * 0.46f)
-            lineTo(w * 0.51f, h * 0.46f)
-            close()
-        }
-        drawPath(path = path, color = tint)
     }
 }
 

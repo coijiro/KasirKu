@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.example.ui.icons.PhosphorPack
+import com.example.ui.components.FluentInputShape
+import com.example.ui.icons.FluentIcons
+import com.example.ui.icons.Win11Icons
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -68,6 +70,7 @@ import com.example.ui.theme.Indigo500
 import com.example.ui.theme.Indigo600
 import com.example.ui.theme.Indigo700
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.PureWhite
 import com.example.ui.theme.Rose200
 import com.example.ui.theme.Rose50
 import com.example.ui.theme.Rose600
@@ -138,9 +141,10 @@ fun HistoryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ViewHeader(
-            icon = PhosphorPack.Duotone.ClockCounterClockwise,
+            icon = Win11Icons.History,
             title = state.t("histTitle"),
-            subtitle = state.t("histSubtitle")
+            subtitle = state.t("histSubtitle"),
+            useOriginalColor = true
         )
 
         SurfaceCard(padding = 12.dp) {
@@ -166,12 +170,12 @@ fun HistoryScreen(
                         readOnly = true,
                         singleLine = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = filterExpanded) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = FluentInputShape,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Indigo50.copy(alpha = 0.5f),
-                            unfocusedContainerColor = Indigo50.copy(alpha = 0.5f),
-                            focusedBorderColor = Indigo500,
-                            unfocusedBorderColor = Indigo200
+                            focusedContainerColor = PureWhite,
+                            unfocusedContainerColor = PureWhite,
+                            focusedBorderColor = Indigo600,
+                            unfocusedBorderColor = Slate300
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -204,13 +208,14 @@ fun HistoryScreen(
 
         if (filtered.isEmpty()) {
             EmptyStateCard(
-                icon = PhosphorPack.Thin.ClockCounterClockwise,
+                icon = Win11Icons.History,
                 title = state.t("histEmptyTitle"),
-                description = state.t("histEmptyDesc")
+                description = state.t("histEmptyDesc"),
+                useOriginalColor = true
             )
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = 112.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -243,7 +248,7 @@ private fun HistoryTransactionCard(
 ) {
     val methodLabel = tx.method.ifBlank { "Cash" }
     val palette = paymentMethodBadgePalette(methodLabel)
-    SurfaceCard(padding = 14.dp) {
+    SurfaceCard(padding = 14.dp, accentColor = palette.accent) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -257,8 +262,8 @@ private fun HistoryTransactionCard(
             )
             Box(
                 modifier = Modifier
-                    .background(palette.bg, CircleShape)
-                    .border(1.dp, palette.border, CircleShape)
+                    .background(palette.bg, RoundedCornerShape(4.dp))
+                    .border(1.dp, palette.border, RoundedCornerShape(4.dp))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
                 Text(
@@ -271,8 +276,8 @@ private fun HistoryTransactionCard(
             if (tx.customer.isNotBlank()) {
                 Box(
                     modifier = Modifier
-                        .background(Slate100, CircleShape)
-                        .border(1.dp, Slate300, CircleShape)
+                        .background(Slate100, RoundedCornerShape(4.dp))
+                        .border(1.dp, Slate300, RoundedCornerShape(4.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -312,10 +317,10 @@ private fun HistoryTransactionCard(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(4.dp))
                         .clickable(onClick = onViewReceipt)
                         .testTag("btn_hist_receipt_${tx.id}"),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(4.dp),
                     color = Indigo50,
                     border = BorderStroke(1.dp, Indigo200)
                 ) {
@@ -323,24 +328,24 @@ private fun HistoryTransactionCard(
                         modifier = Modifier.padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(PhosphorPack.Bold.Receipt, contentDescription = viewReceiptLabel, tint = Indigo700, modifier = Modifier.size(15.dp))
+                        Icon(FluentIcons.Receipt, contentDescription = viewReceiptLabel, tint = Indigo700, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text(viewReceiptLabel, color = Indigo700, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(viewReceiptLabel, color = Indigo700, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                     }
                 }
                 Surface(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
                         .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(4.dp))
                         .clickable(onClick = onDelete)
                         .testTag("btn_hist_del_${tx.id}"),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(4.dp),
                     color = Rose50,
                     border = BorderStroke(1.dp, Rose200)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(PhosphorPack.Bold.Trash, contentDescription = deleteLabel, tint = Rose600, modifier = Modifier.size(16.dp))
+                        Icon(FluentIcons.Delete, contentDescription = deleteLabel, tint = Rose600, modifier = Modifier.size(16.dp))
                     }
                 }
             }

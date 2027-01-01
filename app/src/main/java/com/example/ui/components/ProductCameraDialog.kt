@@ -80,7 +80,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.ui.icons.PhosphorPack
+import com.example.ui.icons.FluentIcons
 import com.example.ui.theme.Indigo200
 import com.example.ui.theme.Indigo50
 import com.example.ui.theme.Indigo600
@@ -227,7 +227,7 @@ fun ProductCameraDialog(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = PhosphorPack.Duotone.Camera,
+                            imageVector = FluentIcons.Camera,
                             contentDescription = null,
                             tint = Indigo600,
                             modifier = Modifier.size(22.dp)
@@ -237,10 +237,10 @@ fun ProductCameraDialog(
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(
-                            PhosphorPack.Bold.X,
+                            FluentIcons.Dismiss,
                             contentDescription = "Close",
                             tint = Slate500,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -310,7 +310,7 @@ fun ProductCameraDialog(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Icon(
-                                imageVector = PhosphorPack.Light.Camera,
+                                imageVector = FluentIcons.Camera,
                                 contentDescription = null,
                                 tint = PureWhite.copy(alpha = 0.7f),
                                 modifier = Modifier.size(44.dp)
@@ -327,7 +327,7 @@ fun ProductCameraDialog(
                                     containerColor = Indigo600,
                                     contentColor = PureWhite
                                 ),
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(grantPermLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
@@ -349,8 +349,8 @@ fun ProductCameraDialog(
                                 previewBitmap = null
                                 rotationDegrees = 0
                             },
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, Slate200),
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, Slate300),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 containerColor = PureWhite,
                                 contentColor = Slate700
@@ -366,17 +366,19 @@ fun ProductCameraDialog(
                         Surface(
                             modifier = Modifier
                                 .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(4.dp))
                                 .clickable {
                                     rotationDegrees = (rotationDegrees + 90) % 360
                                 }
                                 .testTag("camera_rotate_button"),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(4.dp),
                             color = Indigo50,
                             border = BorderStroke(1.dp, Indigo200)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                RotateClockwiseIcon(
+                                Icon(
+                                    imageVector = FluentIcons.RotateClockwise,
+                                    contentDescription = "Rotate 90 degrees",
                                     tint = Indigo600,
                                     modifier = Modifier.size(21.dp)
                                 )
@@ -389,7 +391,7 @@ fun ProductCameraDialog(
                                 onPhotoSelected(uri, ((rotationDegrees % 360) + 360) % 360)
                             },
                             enabled = previewBitmap != null && !isLoadingPreview,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(4.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Indigo600,
                                 contentColor = PureWhite
@@ -456,7 +458,7 @@ fun ProductCameraDialog(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = PhosphorPack.Fill.Camera,
+                                    imageVector = FluentIcons.Camera,
                                     contentDescription = captureLabel,
                                     tint = if (captureEnabled) PureWhite else Slate500,
                                     modifier = Modifier.size(24.dp)
@@ -483,7 +485,7 @@ fun ProductCameraDialog(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = PhosphorPack.Regular.Images,
+                                    imageVector = FluentIcons.ImageFile,
                                     contentDescription = galleryLabel,
                                     tint = Indigo600,
                                     modifier = Modifier.size(22.dp)
@@ -494,39 +496,6 @@ fun ProductCameraDialog(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun RotateClockwiseIcon(
-    tint: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val stroke = 2.dp.toPx()
-        // Circular arc sweeping ~270 degrees ending top-right
-        drawArc(
-            color = tint,
-            startAngle = -55f,
-            sweepAngle = 295f,
-            useCenter = false,
-            topLeft = Offset(w * 0.14f, h * 0.14f),
-            size = Size(w * 0.72f, h * 0.72f),
-            style = Stroke(width = stroke, cap = StrokeCap.Round)
-        )
-        // Arrow head at top-right of the arc
-        val arrow = Path().apply {
-            moveTo(w * 0.62f, h * 0.10f)
-            lineTo(w * 0.80f, h * 0.24f)
-            lineTo(w * 0.58f, h * 0.31f)
-        }
-        drawPath(
-            path = arrow,
-            color = tint,
-            style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        )
     }
 }
 

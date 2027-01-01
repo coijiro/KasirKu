@@ -21,7 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import com.example.ui.icons.PhosphorPack
+import androidx.compose.foundation.Image
+import com.example.ui.icons.Win11Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -84,6 +85,9 @@ import com.example.ui.theme.Violet700
 import com.example.ui.viewmodel.KasirUiState
 import com.example.ui.viewmodel.KasirViewModel
 import com.example.util.Formatters
+import com.microsoft.fluentui.theme.token.FluentStyle
+import com.microsoft.fluentui.tokenized.segmentedcontrols.PillMetaData
+import com.microsoft.fluentui.tokenized.segmentedcontrols.PillTabs
 
 @Composable
 fun ReportsScreen(
@@ -146,27 +150,29 @@ fun ReportsScreen(
                 top = topPadding.calculateTopPadding() + 14.dp,
                 start = 14.dp,
                 end = 14.dp,
-                bottom = 112.dp
+                bottom = 24.dp
             ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         ViewHeader(
-            icon = PhosphorPack.Duotone.ChartBar,
+            icon = Win11Icons.Chart,
             title = state.t("repTitle"),
             subtitle = state.t("repSubtitle"),
+            useOriginalColor = true,
             trailing = {
                 Button(
                     onClick = onExportExcel,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Emerald600, contentColor = PureWhite),
+                    shape = RoundedCornerShape(4.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PureWhite, contentColor = Emerald700),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Emerald200),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                     modifier = Modifier.testTag("btn_export_excel")
                 ) {
-                    Icon(PhosphorPack.Bold.FileXls, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
+                    Image(Win11Icons.Excel, contentDescription = null, modifier = Modifier.size(19.dp))
+                    Spacer(Modifier.width(7.dp))
                     Text(
                         text = state.t("btnExportExcel"),
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
                         maxLines = 1
                     )
@@ -174,51 +180,34 @@ fun ReportsScreen(
             }
         )
 
-        // Period selector
-        SurfaceCard(
-            padding = 6.dp,
-            containerColor = Indigo50.copy(alpha = 0.85f),
-            borderColor = Indigo200
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                val periods = listOf(
-                    ReportPeriod.TODAY to state.t("repToday"),
-                    ReportPeriod.DAYS_7 to state.t("rep7d"),
-                    ReportPeriod.DAYS_30 to state.t("rep30d"),
-                    ReportPeriod.ALL to state.t("repAll")
+        // Period selector (official Microsoft Fluent UI PillTabs)
+        val periods = listOf(
+            ReportPeriod.TODAY to state.t("repToday"),
+            ReportPeriod.DAYS_7 to state.t("rep7d"),
+            ReportPeriod.DAYS_30 to state.t("rep30d"),
+            ReportPeriod.ALL to state.t("repAll")
+        )
+        val selectedPeriodIndex = periods.indexOfFirst { it.first == state.repPeriod }.coerceAtLeast(0)
+        PillTabs(
+            metadataList = periods.map { (period, label) ->
+                PillMetaData(
+                    text = label,
+                    onClick = { vm.selectReportPeriod(period) },
+                    selected = state.repPeriod == period
                 )
-                periods.forEach { (period, label) ->
-                    val active = state.repPeriod == period
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (active) Indigo600 else Color.Transparent)
-                            .clickable { vm.selectReportPeriod(period) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = label,
-                            color = if (active) PureWhite else Slate700,
-                            fontSize = 12.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-        }
+            }.toMutableList(),
+            modifier = Modifier.fillMaxWidth(),
+            selectedIndex = selectedPeriodIndex,
+            scrollable = false,
+            style = FluentStyle.Brand
+        )
 
         // 2x2 KPI Cards with distinct semantic tints
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             KpiCard(
                 label = state.t("kpiRevenue"),
                 value = Formatters.formatMoney(revenue, state.profile.currency),
-                icon = PhosphorPack.Duotone.Wallet,
+                icon = Win11Icons.Wallet,
                 valueColor = Indigo700,
                 containerColor = Indigo50,
                 borderColor = Indigo200,
@@ -228,7 +217,7 @@ fun ReportsScreen(
             KpiCard(
                 label = state.t("kpiProfit"),
                 value = Formatters.formatMoney(profit, state.profile.currency),
-                icon = PhosphorPack.Duotone.TrendUp,
+                icon = Win11Icons.TrendUp,
                 valueColor = Emerald700,
                 containerColor = Emerald50,
                 borderColor = Emerald200,
@@ -240,7 +229,7 @@ fun ReportsScreen(
             KpiCard(
                 label = state.t("kpiOrders"),
                 value = txs.size.toString(),
-                icon = PhosphorPack.Duotone.Receipt,
+                icon = Win11Icons.Receipt,
                 valueColor = Sky700,
                 containerColor = Sky50,
                 borderColor = Sky200,
@@ -250,7 +239,7 @@ fun ReportsScreen(
             KpiCard(
                 label = state.t("kpiAvg"),
                 value = Formatters.formatMoney(avg, state.profile.currency),
-                icon = PhosphorPack.Duotone.ChartBar,
+                icon = Win11Icons.AvgMetric,
                 valueColor = Violet700,
                 containerColor = Violet50,
                 borderColor = Violet200,
@@ -380,12 +369,12 @@ fun ReportsScreen(
                             else -> Triple(Slate100, Slate200, Slate600)
                         }
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (idx == 0) Amber50.copy(alpha = 0.65f) else Indigo50.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (idx == 0) Amber50.copy(alpha = 0.72f) else Indigo50.copy(alpha = 0.50f),
                             modifier = Modifier.border(
                                 1.dp,
-                                if (idx == 0) Amber200 else Indigo200.copy(alpha = 0.7f),
-                                RoundedCornerShape(12.dp)
+                                if (idx == 0) Amber200 else Indigo200.copy(alpha = 0.75f),
+                                RoundedCornerShape(6.dp)
                             )
                         ) {
                             Row(
@@ -402,8 +391,8 @@ fun ReportsScreen(
                                     Box(
                                         modifier = Modifier
                                             .size(26.dp)
-                                            .background(rankBg, RoundedCornerShape(8.dp))
-                                            .border(1.dp, rankBorder, RoundedCornerShape(8.dp)),
+                                            .background(rankBg, RoundedCornerShape(4.dp))
+                                            .border(1.dp, rankBorder, RoundedCornerShape(4.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
@@ -459,49 +448,57 @@ private fun KpiCard(
 ) {
     SurfaceCard(
         modifier = modifier,
-        padding = 14.dp,
-        containerColor = containerColor,
-        borderColor = borderColor,
-        elevation = 4.dp
+        padding = 0.dp,
+        containerColor = PureWhite,
+        borderColor = Slate200,
+        elevation = 1.dp
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label.uppercase(),
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = Slate600,
-                letterSpacing = 0.4.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .background(iconBg, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = PureWhite,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = value,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = valueColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(iconBg)
         )
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = label.uppercase(),
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Slate600,
+                    letterSpacing = 0.35.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .background(PureWhite, RoundedCornerShape(6.dp))
+                        .border(1.dp, borderColor.copy(alpha = 0.7f), RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = value,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -532,7 +529,7 @@ private fun RevenueBarChart(
 
         val textPaint = Paint().apply {
             isAntiAlias = true
-            color = android.graphics.Color.parseColor("#64748B")
+            color = android.graphics.Color.parseColor("#5C5C5C")
             textSize = 10.sp.toPx()
             textAlign = Paint.Align.CENTER
         }
@@ -551,7 +548,7 @@ private fun RevenueBarChart(
                 ),
                 topLeft = Offset(x, y),
                 size = Size(barW, barH),
-                cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
             )
             drawContext.canvas.nativeCanvas.drawText(
                 label,

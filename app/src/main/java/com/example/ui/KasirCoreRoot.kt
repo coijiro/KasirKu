@@ -12,9 +12,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -39,6 +39,7 @@ import com.example.ui.components.ConfirmDeleteDialog
 import com.example.ui.components.DownloadFormatDialog
 import com.example.ui.components.FloatingGlassDock
 import com.example.ui.components.KasirCoreBackground
+import com.example.ui.components.KasirNavigationRail
 import com.example.ui.components.KasirTopNavbar
 import com.example.ui.components.MobileCartBar
 import com.example.ui.components.MobileCartDialog
@@ -107,97 +108,116 @@ fun KasirCoreRoot(vm: KasirViewModel) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val isCompact = maxWidth < 700.dp
 
-            Scaffold(
-                containerColor = Color.Transparent,
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                topBar = {
-                    KasirTopNavbar(tagline = state.t("appTagline"))
-                }
-            ) { innerPadding ->
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Crossfade(
-                        targetState = state.activeTab,
-                        animationSpec = tween(durationMillis = 180),
-                        label = "tabFade"
-                    ) { tab ->
-                        val topOnly = PaddingValues(top = innerPadding.calculateTopPadding())
-                        when (tab) {
-                            AppTab.HISTORY -> HistoryScreen(state = state, vm = vm, topPadding = topOnly)
-                            AppTab.PRODUCTS -> ProductsScreen(state = state, vm = vm, topPadding = topOnly)
-                            AppTab.POS -> PosScreen(state = state, vm = vm, topPadding = topOnly)
-                            AppTab.REPORTS -> ReportsScreen(
-                                state = state,
-                                vm = vm,
-                                topPadding = topOnly,
-                                onExportExcel = {
-                                    if (vm.filteredReportTransactions(state).isEmpty()) {
-                                        vm.showToast(ToastKind.WARNING, state.t("toastExportEmpty"))
-                                    } else {
-                                        exportExcelLauncher.launch("kasircore-laporan-${state.repPeriod.key}.xlsx")
-                                    }
-                                }
-                            )
-                            AppTab.PROFILE -> ProfileScreen(
-                                state = state,
-                                vm = vm,
-                                topPadding = topOnly,
-                                onPickQris = {
-                                    qrisPickerLauncher.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                },
-                                onPickLogo = {
-                                    logoPickerLauncher.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                    )
-                                },
-                                onBackupJson = {
-                                    val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-                                    backupJsonLauncher.launch("kasircore-backup-$today.json")
-                                },
-                                onRestoreJson = {
-                                    restoreJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                                }
-                            )
-                        }
-                    }
-
-                    // Mobile Floating Cart Bar above glass dock
-                    if (isCompact && state.activeTab == AppTab.POS && state.cartTotals.itemCount > 0) {
-                        MobileCartBar(
-                            itemCount = state.cartTotals.itemCount,
-                            totalText = Formatters.formatMoney(state.cartTotals.total, state.profile.currency),
-                            labelViewCart = state.t("viewCart"),
-                            onClick = { vm.setMobileCartVisible(true) },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .windowInsetsPadding(WindowInsets.navigationBars)
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 84.dp)
-                        )
-                    }
-
-                    // Transparent Glassmorphism Floating Bottom Dock
-                    FloatingGlassDock(
+            Row(modifier = Modifier.fillMaxSize()) {
+                // Canonical Now in Android adaptive NavigationRail for expanded / tablet widths
+                if (!isCompact) {
+                    KasirNavigationRail(
                         activeTab = state.activeTab,
                         labelHistory = state.t("navHistory"),
                         labelProducts = state.t("navProducts"),
                         labelPos = state.t("navPos"),
                         labelReports = state.t("navReports"),
                         labelProfile = state.t("navProfile"),
-                        onSelect = vm::selectTab,
-                        modifier = Modifier.align(Alignment.BottomCenter)
+                        onSelect = vm::selectTab
                     )
+                }
 
-                    // Top floating Toast Banner (SweetAlert2-style)
-                    ToastBanner(
-                        toast = state.toast,
-                        onDismiss = vm::dismissToast,
+                Scaffold(
+                    modifier = Modifier.weight(1f),
+                    containerColor = Color.Transparent,
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    topBar = {
+                        KasirTopNavbar(tagline = state.t("appTagline"))
+                    },
+                    bottomBar = {
+                        if (isCompact) {
+                            FloatingGlassDock(
+                                activeTab = state.activeTab,
+                                labelHistory = state.t("navHistory"),
+                                labelProducts = state.t("navProducts"),
+                                labelPos = state.t("navPos"),
+                                labelReports = state.t("navReports"),
+                                labelProfile = state.t("navProfile"),
+                                onSelect = vm::selectTab
+                            )
+                        }
+                    }
+                ) { innerPadding ->
+                    Box(
                         modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .windowInsetsPadding(WindowInsets.statusBars)
-                            .padding(top = 74.dp)
-                    )
+                            .fillMaxSize()
+                            .padding(bottom = innerPadding.calculateBottomPadding())
+                    ) {
+                        Crossfade(
+                            targetState = state.activeTab,
+                            animationSpec = tween(durationMillis = 180),
+                            label = "tabFade"
+                        ) { tab ->
+                            val topOnly = PaddingValues(top = innerPadding.calculateTopPadding())
+                            when (tab) {
+                                AppTab.HISTORY -> HistoryScreen(state = state, vm = vm, topPadding = topOnly)
+                                AppTab.PRODUCTS -> ProductsScreen(state = state, vm = vm, topPadding = topOnly)
+                                AppTab.POS -> PosScreen(state = state, vm = vm, topPadding = topOnly)
+                                AppTab.REPORTS -> ReportsScreen(
+                                    state = state,
+                                    vm = vm,
+                                    topPadding = topOnly,
+                                    onExportExcel = {
+                                        if (vm.filteredReportTransactions(state).isEmpty()) {
+                                            vm.showToast(ToastKind.WARNING, state.t("toastExportEmpty"))
+                                        } else {
+                                            exportExcelLauncher.launch("kasircore-laporan-${state.repPeriod.key}.xlsx")
+                                        }
+                                    }
+                                )
+                                AppTab.PROFILE -> ProfileScreen(
+                                    state = state,
+                                    vm = vm,
+                                    topPadding = topOnly,
+                                    onPickQris = {
+                                        qrisPickerLauncher.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    onPickLogo = {
+                                        logoPickerLauncher.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
+                                    },
+                                    onBackupJson = {
+                                        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                                        backupJsonLauncher.launch("kasircore-backup-$today.json")
+                                    },
+                                    onRestoreJson = {
+                                        restoreJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                    }
+                                )
+                            }
+                        }
+
+                        // Mobile Floating Cart Bar anchored directly above M3 NavigationBar
+                        if (isCompact && state.activeTab == AppTab.POS && state.cartTotals.itemCount > 0) {
+                            MobileCartBar(
+                                itemCount = state.cartTotals.itemCount,
+                                totalText = Formatters.formatMoney(state.cartTotals.total, state.profile.currency),
+                                labelViewCart = state.t("viewCart"),
+                                onClick = { vm.setMobileCartVisible(true) },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                            )
+                        }
+
+                        // Top floating Toast Banner
+                        ToastBanner(
+                            toast = state.toast,
+                            onDismiss = vm::dismissToast,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .windowInsetsPadding(WindowInsets.statusBars)
+                                .padding(top = 74.dp)
+                        )
+                    }
                 }
             }
         }
