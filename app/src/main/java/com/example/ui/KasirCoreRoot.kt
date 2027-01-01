@@ -144,24 +144,21 @@ fun KasirCoreRoot(vm: KasirViewModel) {
                     }
                 ) { innerPadding ->
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(bottom = innerPadding.calculateBottomPadding())
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         Crossfade(
                             targetState = state.activeTab,
                             animationSpec = tween(durationMillis = 180),
                             label = "tabFade"
                         ) { tab ->
-                            val topOnly = PaddingValues(top = innerPadding.calculateTopPadding())
                             when (tab) {
-                                AppTab.HISTORY -> HistoryScreen(state = state, vm = vm, topPadding = topOnly)
-                                AppTab.PRODUCTS -> ProductsScreen(state = state, vm = vm, topPadding = topOnly)
-                                AppTab.POS -> PosScreen(state = state, vm = vm, topPadding = topOnly)
+                                AppTab.HISTORY -> HistoryScreen(state = state, vm = vm, topPadding = innerPadding)
+                                AppTab.PRODUCTS -> ProductsScreen(state = state, vm = vm, topPadding = innerPadding)
+                                AppTab.POS -> PosScreen(state = state, vm = vm, topPadding = innerPadding)
                                 AppTab.REPORTS -> ReportsScreen(
                                     state = state,
                                     vm = vm,
-                                    topPadding = topOnly,
+                                    topPadding = innerPadding,
                                     onExportExcel = {
                                         if (vm.filteredReportTransactions(state).isEmpty()) {
                                             vm.showToast(ToastKind.WARNING, state.t("toastExportEmpty"))
@@ -173,7 +170,7 @@ fun KasirCoreRoot(vm: KasirViewModel) {
                                 AppTab.PROFILE -> ProfileScreen(
                                     state = state,
                                     vm = vm,
-                                    topPadding = topOnly,
+                                    topPadding = innerPadding,
                                     onPickQris = {
                                         qrisPickerLauncher.launch(
                                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -195,7 +192,7 @@ fun KasirCoreRoot(vm: KasirViewModel) {
                             }
                         }
 
-                        // Mobile Floating Cart Bar anchored directly above M3 NavigationBar
+                        // Mobile Floating Cart Bar anchored directly above the translucent TabBar
                         if (isCompact && state.activeTab == AppTab.POS && state.cartTotals.itemCount > 0) {
                             MobileCartBar(
                                 itemCount = state.cartTotals.itemCount,
@@ -204,7 +201,11 @@ fun KasirCoreRoot(vm: KasirViewModel) {
                                 onClick = { vm.setMobileCartVisible(true) },
                                 modifier = Modifier
                                     .align(Alignment.BottomCenter)
-                                    .padding(horizontal = 14.dp, vertical = 12.dp)
+                                    .padding(
+                                        start = 14.dp,
+                                        end = 14.dp,
+                                        bottom = innerPadding.calculateBottomPadding() + 12.dp
+                                    )
                             )
                         }
 

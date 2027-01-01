@@ -215,7 +215,7 @@ fun HistoryScreen(
             )
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = topPadding.calculateBottomPadding() + 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {

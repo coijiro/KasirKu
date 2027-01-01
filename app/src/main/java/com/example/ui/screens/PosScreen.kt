@@ -132,7 +132,8 @@ fun PosScreen(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isWide = maxWidth >= 700.dp
-        val bottomPad = if (!isWide && state.cart.isNotEmpty()) 88.dp else 24.dp
+        val bottomInset = topPadding.calculateBottomPadding()
+        val bottomPad = (if (!isWide && state.cart.isNotEmpty()) 88.dp else 24.dp) + bottomInset
 
         if (isWide) {
             Row(

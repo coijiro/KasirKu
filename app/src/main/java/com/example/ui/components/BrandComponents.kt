@@ -477,9 +477,9 @@ fun KasirCoreAnimatedLogo(modifier: Modifier = Modifier.size(40.dp)) {
 
 private fun win11ChromeBrush(): Brush = Brush.horizontalGradient(
     colors = listOf(
-        Win11TitleBarBg.copy(alpha = 0.94f),
-        Win11TitleBarMid.copy(alpha = 0.92f),
-        Win11TitleBarEnd.copy(alpha = 0.92f)
+        Win11TitleBarBg.copy(alpha = 0.78f),
+        Win11TitleBarMid.copy(alpha = 0.74f),
+        Win11TitleBarEnd.copy(alpha = 0.74f)
     )
 )
 

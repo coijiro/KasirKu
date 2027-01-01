@@ -150,7 +150,7 @@ fun ReportsScreen(
                 top = topPadding.calculateTopPadding() + 14.dp,
                 start = 14.dp,
                 end = 14.dp,
-                bottom = 24.dp
+                bottom = topPadding.calculateBottomPadding() + 24.dp
             ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
